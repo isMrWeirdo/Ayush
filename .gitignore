@@ -1,9 +1,6 @@
 __pycache__/
+*.py[cod]
 .venv/
 .env
-db.json*
-.write_probe
-
-.db.json-*
-
-/credentials.json
+.pytest_cache/
+.coverage

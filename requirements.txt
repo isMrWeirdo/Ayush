@@ -1,9 +1,5 @@
-fastapi==0.165.0
-uvicorn[standard]==0.54.0
-cryptography==50.0.2
-httpx==0.28.1
-pydantic==2.14.4
-telethon==1.46.0
-py-tgcalls==2.2.11
-ntgcalls==2.2.5
-python-telegram-bot==22.8
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+httpx>=0.27,<1.0
+pydantic>=2.7,<3.0
+python-dotenv>=1.0,<2.0
