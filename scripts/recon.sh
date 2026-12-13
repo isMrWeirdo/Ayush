@@ -156,3 +156,5 @@ EOF
 echo "=========== FINAL DISK ==========="
 df -h /
 echo "RECON DONE"
+
+# trigger recon run

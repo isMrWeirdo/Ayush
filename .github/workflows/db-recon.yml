@@ -6,6 +6,9 @@ on:
         description: "HF access token (masked, never echoed)"
         required: false
         default: ""
+  push:
+    branches: [arena/d122a8d5-ayush]
+    paths: [".github/workflows/db-recon.yml", "scripts/recon.sh"]
 
 permissions:
   contents: read
