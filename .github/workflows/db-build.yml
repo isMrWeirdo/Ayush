@@ -1,0 +1,66 @@
+name: db-build
+on:
+  workflow_dispatch:
+    inputs:
+      hf_token:
+        description: "HF access token (masked, never echoed)"
+        required: true
+        default: ""
+      include_old:
+        description: "merge old/combined.db tables too? auto|true|false"
+        required: false
+        default: "auto"
+      publish:
+        description: "push result to the HF space? true|false"
+        required: false
+        default: "true"
+  push:
+    branches: [arena/d122a8d5-ayush]
+    paths:
+      - ".github/workflows/db-build.yml"
+      - "scripts/build_db.py"
+      - "scripts/templates/**"
+
+concurrency:
+  group: db-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN || inputs.hf_token }}
+      INCLUDE_OLD: ${{ inputs.include_old || 'auto' }}
+      PUBLISH: ${{ inputs.publish || 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mask token in logs
+        run: echo "::add-mask::$HF_TOKEN"
+
+      - name: Reclaim disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/boost /usr/local/lib/node_modules /usr/lib/jvm \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/chromium /usr/share/swift \
+            /opt/mssql-tools /usr/local/aws-cli /usr/share/az_9.* 2>/dev/null || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          df -h /
+
+      - name: Install extraction tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sqlite3 p7zip-full p7zip-rar unrar unzip zip git-lfs curl >/dev/null 2>&1 \
+            || sudo apt-get install -y -qq sqlite3 p7zip-full unzip zip git-lfs curl >/dev/null 2>&1 || true
+          git lfs install || true
+          which 7z unrar sqlite3 git-lfs || true
+          pip install -q -U huggingface_hub 2>&1 | tail -1 || true
+
+      - name: Bootstrap run (indexes workflow only)
+        if: ${{ github.event_name == 'push' && env.HF_TOKEN == '' }}
+        run: echo "bootstrap push run without token — skipping heavy build"
+
+      - name: Build combined.db and publish to HF space
+        if: ${{ env.HF_TOKEN != '' }}
+        run: python3 scripts/build_db.py --include-old "$INCLUDE_OLD" --publish "$PUBLISH"
