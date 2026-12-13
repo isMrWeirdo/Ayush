@@ -1,6 +1,11 @@
 name: db-recon
 on:
   workflow_dispatch:
+    inputs:
+      hf_token:
+        description: "HF access token (masked, never echoed)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -10,9 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN || inputs.hf_token }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Mask token in logs
+        run: echo "::add-mask::${HF_TOKEN}"
 
       - name: Reclaim disk space
         run: |
